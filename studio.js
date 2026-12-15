@@ -35,6 +35,64 @@ function color(h, s, l) {
   return ('#' + channel(0) + channel(8) + channel(4)).toUpperCase();
 }
 
+function swatches(colors, labels) {
+  return colors.map((hex, i) => `
+    <button class="swatch" data-copy="${hex}" aria-label="Copy ${labels[i]} ${hex}">
+      <span class="chip" style="background:${hex}"></span>${hex}<small>${labels[i]}</small>
+    </button>`).join('');
+}
+
+// Read the actual swatch so hand-picked presets keep their saturation and lightness.
+function hsl(hex) {
+  const channels = rgb(hex);
+  const high = Math.max(...channels), low = Math.min(...channels);
+  const l = (high + low) / 2;
+  const s = high === low ? 0 : (high - low) / (1 - Math.abs(2 * l - 1));
+  return [hue(hex), s * 100, l * 100];
+}
+
+function renderHarmonies() {
+  const [h, s, l] = hsl(current[2]);
+  const opposite = current.map(hex => {
+    const [angle, saturation, lightness] = hsl(hex);
+    return color(angle + 180, saturation, lightness);
+  });
+  const pair = angle => [
+    color(h - angle, s, l * .68), color(h - angle, s, l), current[2],
+    color(h + angle, s, l), color(h + angle, s, l + (100 - l) * .45)
+  ];
+  const accents = ['Shade', 'Accent 1', 'Base', 'Accent 2', 'Tint'];
+  const palettes = [
+    ['Complementary palette', 'Use the opposite hue to draw attention to a focal point.', opposite, names],
+    ['Analogous', 'Blend neighboring hues for soft transitions in skies or foliage.', pair(30), accents],
+    ['Split complementary', 'Pair two accents with your base for gentler contrast.', pair(150), accents],
+    ['Triadic', 'Keep the base dominant and use the other two hues for details.', pair(120), accents],
+    ['Monochromatic', 'Check light and shadow with a single hue.',
+      [l * .35, l * .68, l, l + (100 - l) * .38, l + (100 - l) * .76]
+        .map(value => color(h, s, value)), names]
+  ];
+  $('downloadAll').onclick = () => saveSheet([[title, current, names],
+    ...palettes.map(([name, , colors, labels]) => [name, colors, labels])]);
+  const cards = palettes.map(([name, tip, colors, labels]) => `
+    <h2>${name}</h2>
+    <p>${!s && labels === accents ? 'Increase saturation to see different hues.' : tip}</p>
+    <div class="actions">
+      <button data-action="png">Save PNG</button>
+      <button data-action="strip">PNG strip</button>
+      <button data-action="copy">Copy HEX</button>
+    </div>
+    <div class="shades">${swatches(colors, labels)}</div>`);
+  $('complement').innerHTML = cards[0];
+  $('harmonies').innerHTML = cards.slice(1).map(card =>
+    `<section class="card palette">${card}</section>`).join('');
+  document.querySelectorAll('#complement, #harmonies .palette').forEach((card, i) => {
+    const [name, , colors, labels] = palettes[i];
+    card.querySelector('[data-action="copy"]').onclick = () => copy(colors.join('\n'));
+    card.querySelector('[data-action="png"]').onclick = () => save(false, colors, name, labels);
+    card.querySelector('[data-action="strip"]').onclick = () => save(true, colors, name, labels);
+  });
+}
+
 function render(preset) {
   const [s, l, shift] = sliders.map(input => input.valueAsNumber);
   const h = (hue(source) + shift + 360) % 360;
@@ -63,10 +121,8 @@ function render(preset) {
   const stops = [-60,-30,0,30,60].map(offset => color(hue(source) + offset, 80, 60));
   $('shift').style.background = `linear-gradient(90deg,${stops.join(',')})`;
   current.forEach((hex, i) => $('scene').style.setProperty('--' + 'abcde'[i], hex));
-  $('swatches').innerHTML = current.map((hex, i) => `
-    <button class="swatch" data-copy="${hex}" aria-label="Copy ${names[i]} ${hex}">
-      <span class="chip" style="background:${hex}"></span>${hex}<small>${names[i]}</small>
-    </button>`).join('');
+  $('swatches').innerHTML = swatches(current, names);
+  renderHarmonies();
   document.querySelectorAll('[data-preset]').forEach(button =>
     button.setAttribute('aria-pressed', button.dataset.preset === preset));
   document.querySelectorAll('#quick button').forEach(button =>
@@ -123,22 +179,22 @@ async function copy(text) {
   notify(text.includes('\n') ? 'Copied all five HEX codes' : 'Copied ' + text);
 }
 
-function save(strip) {
+function save(strip, colors = current, heading = title, labels = names) {
   const canvas = document.createElement('canvas');
   canvas.width = 1500;
   canvas.height = strip ? 300 : 520;
   const ctx = canvas.getContext('2d');
-  const filename = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + (strip ? '-strip.png' : '.png');
+  const filename = heading.toLowerCase().replace(/[^a-z0-9]+/g, '-') + (strip ? '-strip.png' : '.png');
   if (!strip) {
     ctx.fillStyle = '#f8f8f5';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#242622';
     ctx.font = 'bold 42px sans-serif';
-    ctx.fillText(title, 45, 65);
+    ctx.fillText(heading, 45, 65);
     ctx.font = '22px sans-serif';
     ctx.fillText('INK & HUE  /  Illustration palette', 45, 100);
   }
-  current.forEach((hex, i) => {
+  colors.forEach((hex, i) => {
     const left = strip ? i * 300 : 45 + i * 282;
     ctx.fillStyle = hex;
     if (strip) return ctx.fillRect(left, 0, 300, 300);
@@ -147,8 +203,44 @@ function save(strip) {
     ctx.font = 'bold 27px sans-serif';
     ctx.fillText(hex, left, 440);
     ctx.font = '21px sans-serif';
-    ctx.fillText(names[i], left, 474);
+    ctx.fillText(labels[i], left, 474);
   });
+  downloadPNG(canvas, filename);
+}
+
+function saveSheet(rows) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1500;
+  canvas.height = 150 + rows.length * 292;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#f8f8f5';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#242622';
+  ctx.font = 'bold 48px sans-serif';
+  ctx.fillText('Ink & Hue', 50, 78);
+  ctx.font = '26px monospace';
+  ctx.fillText(`Original ${source}    Illustration ${current[2]}`, 780, 76);
+  rows.forEach(([name, colors, labels], row) => {
+    const top = 150 + row * 292;
+    ctx.fillStyle = '#242622';
+    ctx.font = 'bold 32px sans-serif';
+    ctx.fillText(name, 50, top);
+    colors.forEach((hex, i) => {
+      const left = 50 + i * 282;
+      ctx.fillStyle = hex;
+      ctx.fillRect(left, top + 22, 272, 128);
+      ctx.fillStyle = '#242622';
+      ctx.font = 'bold 29px monospace';
+      ctx.fillText(hex, left, top + 190);
+      ctx.fillStyle = '#555950';
+      ctx.font = '22px sans-serif';
+      ctx.fillText(labels[i], left, top + 223);
+    });
+  });
+  downloadPNG(canvas, `ink-and-hue-${current[2].slice(1)}.png`);
+}
+
+function downloadPNG(canvas, filename) {
   canvas.toBlob(blob => {
     if (!blob) return notify('PNG export failed.');
     const link = document.createElement('a');

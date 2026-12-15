@@ -9,7 +9,7 @@ body {
 }
 header { background: white; border-bottom: 1px solid var(--border) }
 main, nav { width: min(1120px, 92%); margin: auto }
-main { padding: 32px 0 60px }
+main { padding: 24px 0 48px }
 nav, strong, button, .row, .actions, .field, .tabs, #quick {
   display: flex;
   align-items: center;
@@ -31,16 +31,16 @@ button:hover, a:hover { color: #a93e27 }
 button:active { transform: translateY(1px) }
 button svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
 h1, h2, h3, p { margin: 0 }
-h1 { font-size: clamp(32px,4vw,44px); letter-spacing: -.055em; line-height: 1.2 }
+h1 { font-size: clamp(26px,3vw,36px); letter-spacing: -.055em; line-height: 1.2 }
 h2 { font-size: 20px; letter-spacing: -.65px }
 h3 { font-size: 16px; margin-top: 20px }
 p { color: var(--muted); margin: 6px 0 24px }
-.studio { display: grid; grid-template-columns: 320px 1fr; gap: 20px }
+.studio { display: grid; grid-template-columns: 300px 1fr; gap: 14px }
 .card, .preset, dialog {
   background: white;
   border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 24px;
+  border-radius: 15px;
+  padding: 18px;
   box-shadow: 0 2px 4px #26211005;
   min-width: 0;
 }
@@ -78,23 +78,23 @@ input[type=range]::-webkit-slider-thumb {
   box-shadow: 0 0 0 1px #0002, 0 2px 5px #0002;
 }
 #scene { display: block; width: 100%; height: 184px; border-radius: 12px; margin: 18px 0 16px }
-#swatches { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px }
-.swatch { display: grid; gap: 4px; grid-template-columns: 100%; font: 600 15px Consolas, monospace }
-.chip { height: 80px; border-radius: 9px; margin-bottom: 5px; box-shadow: inset 0 0 0 1px #0000000a }
+.shades { display: grid; grid-template-columns: repeat(5,1fr); gap: 6px }
+.swatch { display: grid; gap: 2px; grid-template-columns: 100%; font: 600 13px Consolas, monospace }
+.chip { height: 40px; border-radius: 6px; margin-bottom: 3px; box-shadow: inset 0 0 0 1px #0000000a }
 .swatch:hover .chip { transform: translateY(-3px) }
-.swatch small { font: 12px "Segoe UI", sans-serif }
+.swatch small { font: 11px "Segoe UI", sans-serif }
 .actions { margin-top: 22px }
 .actions button { padding: 12px 18px; border: 1px solid var(--border); border-radius: 10px }
 .actions button:hover, .preset:hover, .preset[aria-pressed=true] { border-color: #787b70 }
-#copy { margin-left: auto }
-#png, #status { background: #242622; border-color: #242622; color: white }
-#png:hover { background: #41453d }
+.actions button:last-child { margin-left: auto }
+#downloadAll, #status { background: #242622; border-color: #242622; color: white }
+#downloadAll:hover { background: #41453d }
 .tabs { border-bottom: 1px solid var(--border); gap: 26px; margin-bottom: 20px }
 .tabs button { padding: 12px 0; font-size: 17px; color: var(--muted); border-bottom: 2px solid transparent }
 .tabs [aria-pressed=true] { color: #242622; border-color: currentColor }
 #presets:not([hidden]), #reference:not([hidden]) { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px }
-.preset { padding: 14px; flex-direction: column; align-items: stretch; text-align: left; border-radius: 14px; gap: 12px }
-.mini, .reference { display: flex; height: 58px; border-radius: 8px; overflow: hidden }
+.preset { padding: 10px; flex-direction: column; align-items: stretch; text-align: left; border-radius: 11px; gap: 7px }
+.mini, .reference { display: flex; height: 38px; border-radius: 8px; overflow: hidden }
 .mini i, .reference button { flex: 1 }
 #reference:not([hidden]) { grid-template-columns: repeat(2,1fr); gap: 12px 24px }
 .reference { margin-top: 8px }
@@ -124,7 +124,7 @@ dialog button[aria-label] { float: right; font-size: 24px }
   .controls .row:not(:first-child) { padding-top: 9px; margin-bottom: 3px }
   #presets:not([hidden]) { grid-template-columns: repeat(2,1fr) }
   #scene { height: 145px }
-  .chip { height: 60px }
+  .chip { height: 36px }
   h2 { font-size: 17px }
   p { margin-bottom: 15px; font-size: 14px }
 }
@@ -133,7 +133,7 @@ dialog button[aria-label] { float: right; font-size: 24px }
   .swatch, .reference button { font-size: clamp(10px,2.9vw,13px) }
   .swatch small { font-size: 10px }
   .swatch { align-content: start }
-  #swatches { gap: 3px }
+  .shades { gap: 3px }
   #scene { height: 116px; margin: 10px 0 }
   .actions { gap: 5px; margin-top: 14px }
   .actions button { font-size: 12px; flex: auto; padding: 11px 2px; gap: 4px }
@@ -153,14 +153,14 @@ dialog button[aria-label] { float: right; font-size: 24px }
   justify-content: center;
   gap: clamp(20px, 5vw, 72px);
   background: #f8f8f5;
-  padding: 20px 0;
+  padding: 12px 0;
   border-radius: 14px;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 .comparison div { display: grid; justify-items: center; font-weight: 600; gap: 6px }
 .comparison svg { width: 32px; stroke: #777b73; stroke-width: 2; fill: none; margin-bottom: 60px }
 .orb {
-  width: 110px;
+  width: 76px;
   aspect-ratio: 1;
   border-radius: 50%;
   border: 2px solid #30383d;
@@ -170,7 +170,7 @@ dialog button[aria-label] { float: right; font-size: 24px }
 .comparison button { font: 14px Consolas, monospace; color: #50554e }
 .comparison button:hover { text-decoration: underline }
 #copyBase::before { content: ""; width: 15px; height: 15px; border-radius: 4px; background: var(--base); border: 1px solid #0001 }
-#swatches { margin-top: 14px }
+
 details { margin: 18px 0 4px }
 summary { cursor: pointer; font-weight: 600; font-size: 14px; color: #50554e }
 @media (max-width: 520px) {
@@ -178,6 +178,37 @@ summary { cursor: pointer; font-weight: 600; font-size: 14px; color: #50554e }
   .comparison div { font-size: 13px; gap: 4px }
   .comparison svg { width: 22px; margin-bottom: 46px }
   .comparison button { font-size: 12px }
-  .orb { width: 76px }
+  .orb { width: 58px }
   .actions button { font-size: 11px }
+}
+
+.intro { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-bottom: 18px }
+.intro p { margin: 4px 0 0 }
+#downloadAll { grid-column: 2; grid-row: 1 / 3; padding: 12px 16px; border-radius: 10px }
+#downloadAll span { font-size: 10px; background: #ffffff24; padding: 3px 5px; border-radius: 4px }
+#complement { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 14px }
+#harmonies { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 14px }
+.palette { display: grid; grid-template-columns: 1fr auto; align-items: center }
+.palette h2 { font-size: 16px; letter-spacing: -.4px }
+.palette p { grid-column: 1 / -1; margin: 1px 0 0; font-size: 13px }
+.palette .shades { grid-column: 1 / -1; margin-top: 9px }
+.palette .actions { grid-column: 2; grid-row: 1; margin: 0; gap: 4px }
+.palette .actions button { font-size: 12px; padding: 7px 9px; border-radius: 7px }
+@media (max-width: 980px) {
+  .palette .actions button { padding: 7px 6px }
+  .palette h2 { font-size: 15px }
+}
+@media (max-width: 870px) {
+  #harmonies { grid-template-columns: 1fr }
+  .intro { display: block }
+  #downloadAll { margin-top: 12px }
+}
+@media (max-width: 520px) {
+  .intro { margin-bottom: 12px }
+  #downloadAll { width: 100%; padding: 10px }
+  .palette { grid-template-columns: 1fr }
+  .palette .actions { grid-column: 1; grid-row: 4; margin-top: 9px; gap: 6px }
+  .palette .actions button { padding: 8px 2px }
+  .palette p { font-size: 12px }
+  .palette .shades { grid-row: 3 }
 }

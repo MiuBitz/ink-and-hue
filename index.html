@@ -19,8 +19,14 @@
     </nav>
   </header>
   <main>
-    <h1>Illustration color converter</h1>
-    <p>Turn vivid colors into muted illustration tones with cool shadows and warm highlights.</p>
+    <div class="intro">
+      <h1>Illustration color converter</h1>
+      <p>Turn vivid colors into muted illustration tones with cool shadows and warm highlights.</p>
+      <button id="downloadAll" title="Save all six palettes in one labeled PNG">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>
+        Download all palettes <span>PNG</span>
+      </button>
+    </div>
     <div class="studio">
       <section class="card controls">
         <div class="row">
@@ -55,15 +61,19 @@
             <button id="copyBase" title="Copy illustration HEX"></button>
           </div>
         </div>
-        <div class="row"><h2 id="paletteTitle">Generated palette</h2><small>Tap a shade to copy</small></div>
-        <div id="swatches"></div>
-        <div class="actions">
-          <button id="png"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5"/></svg>Save PNG</button>
-          <button id="strip">PNG strip</button>
-          <button id="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>Copy all HEX</button>
+        <div class="palette">
+          <h2 id="paletteTitle">Generated palette</h2>
+          <div class="actions">
+            <button id="png">Save PNG</button>
+            <button id="strip">PNG strip</button>
+            <button id="copy">Copy HEX</button>
+          </div>
+          <div id="swatches" class="shades"></div>
         </div>
+        <div id="complement" class="palette"></div>
       </section>
     </div>
+    <div id="harmonies"></div>
     <details>
       <summary>Preview in a landscape</summary>
         <svg id="scene" viewBox="0 0 760 202" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Live palette preview of a mountain lake at sunset">
